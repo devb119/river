@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  VITE_REQUIRE_SUPABASE = "true"
+
+# The SPA rewrite is in public/_redirects and Vite copies it into dist.

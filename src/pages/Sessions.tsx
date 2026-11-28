@@ -28,7 +28,7 @@ export default function Sessions() {
   const [reverse,setReverse]=useState(true)
   const location=useLocation()
   const navigate=useNavigate()
-  const [creating,setCreating]=useState(!!location.state?.create)
+  const [creating,setCreating]=useState(canEdit&&!!location.state?.create)
   useEffect(()=>{
     if(location.state?.create) navigate(location.pathname+location.search+location.hash,{replace:true,state:null})
   },[location,navigate])

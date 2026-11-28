@@ -37,7 +37,7 @@ function PlayerProfile({row,cohort,canEdit}:{row:PlayerStats;cohort:PlayerStats[
       <div className="profile-head-stats"><div><span>Net result</span><strong><Money value={row.n?row.total:null}/></strong></div><div><span>Win rate</span><strong>{pct(row.winRate)}</strong></div><div><span>Sessions played</span><strong>{row.n}</strong></div><div><span>Recent form</span><FormDots values={row.entries.slice(-5).map(e=>e.result)}/></div></div>
       <div className="profile-spark"><Spark values={row.entries.map(e=>e.total)} color={p.color} height={55}/></div>
     </header>
-    <nav className="tabs" aria-label="Player profile views">{tabs.map(t=><button aria-pressed={tab===t} onClick={()=>setTab(t)} key={t}>{t}</button>)}</nav>
+    <nav className="tabs" aria-label="Player profile views">{tabs.filter(t=>t!=='Observations'||canEdit).map(t=><button aria-pressed={tab===t} onClick={()=>setTab(t)} key={t}>{t}</button>)}</nav>
     {tab==='Overview'&&<div className="section-stack">
       <div className="split-grid profile-overview"><Panel title="Cumulative result" subtitle="Running balance over recorded appearances"><SeriesChart data={row.entries.map(e=>({date:e.date,total:e.total}))} series={resultSeries} kind="area"/></Panel>
       <Panel className="collectible" title="Player card" style={{'--player':p.color} as CSSProperties}><div className="collectible-id"><Avatar player={p} large/><div><h3>{p.name}</h3><span>{row.n} played · {pct(row.winRate)} wins</span></div><Money value={row.average}/></div><RadarView rows={[row]} cohort={cohort}/></Panel></div>

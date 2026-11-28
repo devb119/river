@@ -57,6 +57,11 @@ small,.small{font-size:.8rem}
 .side-club-card strong{font-size:.81rem}
 .side-club-card small{font-size:.72rem;color:var(--muted);margin-top:2px}
 .side-toggle{width:100%;text-align:left}
+.admin-action{border-color:var(--line)}
+.password-input{position:relative}
+.password-input input:not([type=checkbox]):not([type=file]){padding-right:48px}
+.password-input .icon-button{position:absolute;inset:2px 2px 2px auto;min-height:0;width:38px;background:transparent;border-color:transparent}
+.password-input .icon-button:hover{background:var(--surface-2);border-color:var(--line)}
 .is-collapsed .sidebar{padding-inline:13px}
 .is-collapsed .brand{padding:0;justify-content:center}
 .is-collapsed .side-navigation a,.is-collapsed .side-toggle{justify-content:center;padding:0}

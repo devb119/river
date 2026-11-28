@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { ImagePlus, LogOut, Save } from 'lucide-react'
-import { useClub, supabase } from '../data/club'
+import { ImagePlus, Save } from 'lucide-react'
+import { useClub } from '../data/club'
 import { createPlayer, imageSource, playerKey, type Player } from '../domain/model'
 import { Avatar, Button, Modal, Notice, PageTitle, Panel, RangeControls } from '../ui/components'
 
@@ -38,30 +38,29 @@ export function PlayerEditor({player,onClose,onSaved}:{player?:Player;onClose:()
     </form></Modal>
 }
 export default function Settings() {
-  const {club,cloud,email,canEdit,save,busy,setRange}=useClub()
+  const {club,cloud,canEdit,save,busy,setRange}=useClub()
   const [draft,setDraft]=useState(club.settings)
   const [notice,setNotice]=useState('')
   const [error,setError]=useState('')
   return <><PageTitle tag="PREFERENCES" title="Settings" description="Configure the club identity, display and accounting tolerance."/>
     <div className="split-grid">
       <Panel title="Club preferences" subtitle={canEdit?'Shared defaults for the club.':'Read-only club defaults.'}>
-        <form onSubmit={async e=>{
+        {canEdit?<form onSubmit={async e=>{
           e.preventDefault();setError('');setNotice('')
           if(!draft.name.trim()) {setError('Enter a club name.');return}
           if(draft.logo&&!imageSource(draft.logo)) {setError('Enter an HTTPS logo URL or upload an image.');return}
           try {await save({...club,settings:{...draft,name:draft.name.trim(),unit:draft.unit.trim()}});setRange(draft.range);setNotice('Preferences saved.')} catch(e){setError((e as Error).message)}
-        }}><fieldset disabled={!canEdit||busy}>
+        }}><fieldset disabled={busy}>
           <div className="form-grid"><label>Club name<input value={draft.name} required maxLength={70} onChange={e=>setDraft({...draft,name:e.target.value})}/></label><label>Display unit<input value={draft.unit} placeholder="e.g. chips, AUD" maxLength={12} onChange={e=>setDraft({...draft,unit:e.target.value})}/></label></div>
           <ImageField label="Club logo URL" value={draft.logo} onChange={logo=>setDraft({...draft,logo})}/>
           <div className="form-grid"><label>Theme<select value={draft.theme} onChange={e=>setDraft({...draft,theme:e.target.value as typeof draft.theme})}><option value="dark">Dark</option><option value="light">Light</option></select></label><label>Accounting tolerance<input type="number" min="0" required step="any" value={draft.tolerance} onChange={e=>setDraft({...draft,tolerance:e.target.valueAsNumber})}/></label></div>
           <p className="muted small">The display unit applies to recorded amounts. A session is balanced when the absolute difference is within the tolerance.</p>
           <div><span className="field-label">Default date range</span><RangeControls value={draft.range} onChange={range=>setDraft({...draft,range})}/></div>
-          {canEdit&&<Button variant="primary"><Save size={16}/> Save preferences</Button>}
-        </fieldset></form><Notice text={notice}/><Notice text={error} error/>
+          <Button variant="primary"><Save size={16}/> Save preferences</Button>
+        </fieldset></form>:<dl className="readout"><dt>Club name</dt><dd>{club.settings.name}</dd><dt>Display unit</dt><dd>{club.settings.unit||'—'}</dd><dt>Theme</dt><dd>{club.settings.theme}</dd><dt>Accounting tolerance</dt><dd>{club.settings.tolerance}</dd></dl>}<Notice text={notice}/><Notice text={error} error/>
       </Panel>
-      <Panel title="Workspace" subtitle={cloud?'Private Supabase club':'This browser'}>
-        <p className="muted">{cloud?'Signed in as '+email+'. '+(canEdit?'Administrator access.':'Member access.'):'Changes are saved in local browser storage. Use a JSON backup to transfer your club to another browser.'}</p>
-        {cloud&&<Button onClick={async()=>{const {error}=await supabase!.auth.signOut();if(error)setError(error.message)}}><LogOut size={16}/> Sign out</Button>}
+      <Panel title="Workspace" subtitle={cloud?'Shared Supabase ledger':'This browser'}>
+        <p className="muted">{cloud?(canEdit?'Administrator access.':'Guest access. Club preferences are read-only.'):(canEdit?'Changes are saved in local browser storage. Use a JSON backup to transfer your club to another browser.':'Guest access. Club preferences are read-only.')}</p>
       </Panel>
     </div>
   </>

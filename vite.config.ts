@@ -17,6 +17,6 @@ export default defineConfig({
       })
     },
   }],
-  server:{host:'127.0.0.1',fs:{deny:['.env','.env.*','*.{crt,pem}','**/.git/**','**/history.private.json','**/*.xlsx','**/.qa/**']}},
+  server:{host:'127.0.0.1',fs:{deny:['.env','.env.*','*.{crt,pem}','**/.git/**','**/history.private.json','**/pw.txt','**/*.xlsx','**/.qa/**']}},
   build:{rollupOptions:{output:{manualChunks:{charts:['recharts'],spreadsheet:['xlsx'],supabase:['@supabase/supabase-js']}}}},
 })

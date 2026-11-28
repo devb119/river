@@ -75,7 +75,7 @@ export default function Summary() {
       </div>
       <div className="hero-activity"><div><span>CLUB ACTIVITY</span><strong>{club.sessions.length} <small>sessions</small></strong><span>{club.players.length} CLUB PLAYERS</span></div><Activity sessions={[...club.sessions].sort((a,b)=>a.date.localeCompare(b.date))}/></div>
     </motion.section>
-    {!club.sessions.length&&<Panel><Empty title="Bring your club history to the table" text="Import the original Excel workbook, a CSV, or a River backup to unlock the analytics." importLink={canEdit}/></Panel>}
+    {!club.sessions.length&&<Panel><Empty title={canEdit?'Bring your club history to the table':'No sessions recorded yet'} text={canEdit?'Import the original Excel workbook, a CSV, or a River backup to unlock the analytics.':'Recorded results will appear here when available.'} importLink={canEdit}/></Panel>}
     <div className="kpi-grid">
       <Kpi icon={<Layers3 size={17}/>} label="Recorded sessions" value={sessions.length} detail={sessions.length?day(sessions.at(-1)?.date)+' latest':'No sessions in range'}/>
       <Kpi icon={<Users size={17}/>} label="Club players" value={club.players.length} detail={totalPlay+' recorded appearances'}/>

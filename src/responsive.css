@@ -12,7 +12,9 @@
   .app-shell .sidebar.mobile-open{transform:none;visibility:visible}
   .app-shell .mobile-overlay{display:block!important;position:fixed;inset:0;z-index:20;background:#07100ac9}
   .app-shell .mobile-toggle{display:inline-flex!important}
-  .app-shell .side-toggle{display:none!important}
+  .app-shell .side-toggle:not(.admin-action){display:none!important}
+  .app-shell.is-collapsed .admin-action{justify-content:flex-start;padding:0 11px}
+  .app-shell.is-collapsed .admin-action span{display:inline}
   .app-shell.is-collapsed .brand{padding-left:7px;justify-content:flex-start}
   .app-shell.is-collapsed .side-navigation a{justify-content:flex-start;padding:0 11px}
   .app-shell.is-collapsed .brand>span,.app-shell.is-collapsed .side-navigation span,.app-shell.is-collapsed .side-navigation p,.app-shell.is-collapsed .side-club-card>span+span{display:block}

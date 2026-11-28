@@ -1,6 +1,6 @@
 # The River · Poker Club Analytics
 
-The River is a private poker club ledger. It uses the session worksheet as the source of truth and recalculates the standings, player records, comparisons and insights from individual results.
+The River is a poker club ledger with public results and administrator-only editing. It uses the session worksheet as the source of truth and recalculates the standings, player records, comparisons and insights from individual results.
 
 ## Run locally
 
@@ -11,7 +11,7 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open the loopback URL printed by Vite. The first visit loads the verified local seed if `history.private.json` is available. Subsequent edits are stored in this browser. The application also starts with an empty ledger when the seed is absent.
+Open the loopback URL printed by Vite. The first visit loads the verified local seed if `history.private.json` is available. Without Supabase configured, the development server allows local edits and stores them in this browser. The application also starts with an empty ledger when the seed is absent.
 
 The River is the default club name. Settings can change the club name, logo, theme, display unit, accounting tolerance and default date range. Profiles support initials or custom images, nicknames, per-player colours and manually recorded observations.
 
@@ -56,26 +56,40 @@ Sessions sort by date, then session order, then stable ID. Date ranges are inclu
 - `src/data/` provides local persistence and the Supabase adapter.
 - `src/ui/` contains Radix-backed UI primitives and Recharts visualizations.
 - `src/pages/` contains React Router pages for club, profiles, comparisons, sessions, import/export and settings.
-- `supabase/migrations/` defines a single private club, membership roles, relational data and access policies.
+- `supabase/migrations/` defines the relational ledger, public read projection and administrator authorization.
 - `scripts/` contains workbook migration and browser checks.
 
 The insight engine consumes a player's calculated statistics and returns labeled evidence blocks. The `InsightEngine` interface can support an optional summarizer while retaining the raw statistics as its input.
 
-## Supabase and deployment
+## Supabase Free setup
 
-1. Create or choose a Supabase project. Run [001_club.sql](supabase/migrations/001_club.sql) using the SQL editor or the Supabase CLI.
-2. Invite account holders in Supabase Auth and grant each account a role using its Auth UUID. For example, run this as the project owner with the actual UUID:
+1. In the Supabase Dashboard SQL Editor, run [001_club.sql](supabase/migrations/001_club.sql) for a new database, then run [002_public_read_admin_write.sql](supabase/migrations/002_public_read_admin_write.sql). On an existing River database, apply only migration 002.
+2. In Authentication, enable the email provider and turn off public user signups and anonymous sign-ins. Under **Users**, manually add the administrator's email and password and confirm the email. Copy the user's UUID.
+3. In the SQL Editor, grant the account administrator access. Substitute the real Auth UUID.
 
    ```sql
-   insert into public.club_members (user_id, role) values ('<auth-user-uuid>', 'admin');
+   insert into public.club_members (user_id, role)
+   values ('<auth-user-uuid>', 'admin')
+   on conflict (user_id) do update set role = excluded.role;
    ```
 
-   Use `member` for read access. Authenticated accounts without membership receive no club data. Only administrators can modify club data. The write RPC makes related changes in one transaction and rejects stale revisions.
-3. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to the project URL and the publishable or anon key. Use `VITE_REQUIRE_SUPABASE=true` for deployments that should require cloud configuration.
-4. Configure the deployed origin in the Supabase Auth Site URL and redirect allowlist. Deploy the output of `npm run build` from `dist/` with SPA history fallback to `index.html`.
-5. Sign in as an administrator and import the source workbook or restore the verified local JSON. Confirm member and administrator access with separate accounts.
+Guests can browse without signing in. The public RPC returns player names, nicknames, avatars, colours, session dates and individual results, and display and accounting settings. Player notes, observations, session and result notes, workbook metadata, membership records and the write revision stay private. Applying migration 002 makes the public fields immediately readable through the Supabase API. Use a separate project for test data if needed.
 
-Keep the service role key out of Vite variables. The local seed and source workbook are ignored by Git and excluded from the hosting bundle. A static deployment built without Supabase settings starts with an empty browser-local ledger.
+## Netlify Free deployment
+
+1. Import the Git repository into Netlify. Use the directory containing `package.json` and `netlify.toml` as the base directory. The configuration builds with Node 22, runs `npm run build`, and publishes `dist`. The SPA rewrite in `public/_redirects` supports refreshing individual player and session pages.
+2. Add these build environment variables in Netlify. For a local cloud-connected preview, copy `.env.example` to `.env.local` and set the same values.
+
+   | Variable | Value |
+   | --- | --- |
+   | `VITE_SUPABASE_URL` | Supabase project URL |
+   | `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key. Existing setups can use `VITE_SUPABASE_ANON_KEY` for a legacy anon key. |
+   | `VITE_ADMIN_EMAIL` | Email of the Auth user granted the admin role |
+
+   Vite exposes these values in the browser bundle. Set the administrator password only in Supabase Auth. Keep the password and the Supabase secret or service-role key out of all frontend variables. Restart Vite after editing local environment files. For Netlify, set the build environment variables and redeploy.
+3. Deploy the site and open it as a guest. Use **Admin Login** in the sidebar and enter the configured Auth user's password. If the database is empty, import the source workbook or restore the verified JSON from **Data management**. Confirm that logging out returns to read-only access and that deep links work on refresh.
+
+The ignored local seed and source workbook stay out of the production bundle.
 
 ## Tests and browser checks
 

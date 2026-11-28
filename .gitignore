@@ -5,4 +5,4 @@ dist/
 .qa/
 *.xlsx
 history.private.json
-
+pw.txt
