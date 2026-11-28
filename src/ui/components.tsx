@@ -16,7 +16,7 @@ export function Button({asChild,variant='',className,...props}:ButtonHTMLAttribu
   const Component=asChild?Slot:'button'
   return <Component className={cn('button',variant,className)} {...props}/>
 }
-export function Avatar({player,large=false}:{player:Player;large?:boolean}) {
+export function Avatar({player,large=false}:{player:Pick<Player,'name'|'avatar'|'color'>;large?:boolean}) {
   const source=imageSource(player.avatar)
   const [failed,setFailed]=useState(false)
   useEffect(()=>setFailed(false),[source])

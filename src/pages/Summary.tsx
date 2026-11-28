@@ -10,6 +10,7 @@ import { accounting, mean, sum, type PlayerStats } from '../domain/stats'
 import { Activity, CumulativeChart, Diverging, MonthlyHeat, Outcomes, PerformanceScatter, SeriesChart, Spark } from '../ui/charts'
 import { Avatar, Button, Counter, Empty, FormDots, Help, Insights, Money, Panel, SearchBox } from '../ui/components'
 import { SessionList } from './Sessions'
+import SeatRandomizer from '../ui/SeatRandomizer'
 
 const columns = [
   {key:'total',label:'Net result',default:true},{key:'n',label:'Played',default:true},{key:'wins',label:'Wins',default:false},
@@ -82,6 +83,7 @@ export default function Summary() {
       <Kpi icon={<ActivityIcon size={17}/>} label="Avg. table movement" value={movement} financial detail={sessions.length?'Largest '+number(Math.max(...validation.map(s=>s.movement))):''}/>
       <Kpi icon={<CircleAlert size={17}/>} label="Accounting flags" value={discrepancies} detail={discrepancies?'Review in session history':'Within tolerance'} warning={!!discrepancies}/>
     </div>
+    <SeatRandomizer players={club.players} name={club.settings.name} logo={club.settings.logo}/>
     <nav className="tabs" aria-label="Club summary views">{views.map(v=><button key={v} aria-pressed={v===view} onClick={()=>setView(v)}>{v}</button>)}</nav>
     {view==='Standings'&&<div className="section-stack">
       <Leaderboard rows={roster} compact/>
