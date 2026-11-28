@@ -194,3 +194,9 @@ summary::-webkit-details-marker{display:none}
 .dashboard-footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.78rem}
 .dashboard-footer span:first-child{display:flex;align-items:center;gap:6px}
 
+/* Keep phone and touch form controls at the iOS Safari focus-zoom threshold. */
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  input:not([type=checkbox]):not([type=file]), select, textarea {
+    font-size: max(16px, 1rem);
+  }
+}

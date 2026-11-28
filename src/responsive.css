@@ -20,7 +20,7 @@
   .app-shell.is-collapsed .brand>span,.app-shell.is-collapsed .side-navigation span,.app-shell.is-collapsed .side-navigation p,.app-shell.is-collapsed .side-club-card>span+span{display:block}
   .app-shell.is-collapsed .side-club-card{justify-content:flex-start}
   .workspace .topbar,.workspace .content{padding-inline:14px}.workspace .topbar{min-height:60px}.workspace .content{padding-top:16px;gap:17px}
-  .topbar .topbar-title,.topbar .topbar-actions{gap:6px}.topbar .topbar-title>span{font-size:.88rem}.topbar .button,.topbar select{font-size:.76rem}.topbar .button{padding-inline:7px}
+  .topbar .topbar-title,.topbar .topbar-actions{gap:6px}.topbar .topbar-title>span{font-size:.88rem}.topbar .button{font-size:.76rem;padding-inline:7px}
   .topbar:has(.date-inputs){flex-wrap:wrap}.topbar:has(.date-inputs) .topbar-actions{margin-left:auto}
   .club-hero .hero-content{max-width:72%}.content .club-hero{min-height:260px;padding:21px}
   .club-hero .club-art{right:-102px;transform:translateY(-56%) scale(.77);opacity:.7}
@@ -33,8 +33,6 @@
 }
 @media(max-width:470px){
   .topbar .summary-topbar-label{display:none}
-  .topbar .topbar-actions{flex-wrap:nowrap}
-  .topbar:has(.date-inputs) .topbar-actions{flex-wrap:wrap}
   .content .club-hero{min-height:271px;align-items:flex-start}
   .club-hero .hero-content{max-width:92%}.club-hero .hero-content h1{font-size:clamp(2.9rem,12vw,4.2rem);margin-top:17px}.club-hero .hero-content>p{font-size:.9rem}
   .hero-content .hero-date{margin-top:15px;font-size:.75rem;gap:5px}
