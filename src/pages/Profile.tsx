@@ -76,7 +76,7 @@ function Charts({row}:{row:PlayerStats}) {
   const historical=mean(values.slice(0,-recent.count))
   if(!row.n) return <Panel><Empty/></Panel>
   return <div className="section-stack">
-    <Panel title="Session-by-session results"><SeriesChart data={row.entries.map(e=>({date:e.date,result:e.result}))} series={series('result','Result')} kind="bar" signColors/></Panel>
+    <Panel title="Session-by-session results"><SeriesChart data={row.entries.map(e=>({date:e.date,result:e.result}))} series={series('result','Result','var(--accent)')} kind="bar" signColors/></Panel>
     <div className="equal-grid"><Panel title="Rolling average" subtitle="Full windows of recorded appearances" action={<select aria-label="Rolling average window" value={window} onChange={e=>setWindow(Number(e.target.value))}>{[5,10,20].map(n=><option key={n} value={n}>{n} sessions</option>)}</select>}><SeriesChart data={row.entries.flatMap((e,i)=>i+1<window?[]:[{date:e.date,average:mean(values.slice(i+1-window,i+1))}])} series={series('average','Rolling average')}/></Panel><Panel title="Historical drawdown"><SeriesChart data={row.entries.map(e=>({date:e.date,drawdown:e.drawdown}))} series={series('drawdown','Drawdown','var(--red)')} kind="area"/></Panel></div>
     <div className="equal-grid"><Panel title="Monthly results"><SeriesChart data={row.months} series={series('total','Monthly result')} x="month" kind="bar" signColors/></Panel><Panel title="Monthly participation"><SeriesChart data={row.months} series={series('count','Appearances')} x="month" kind="bar"/></Panel></div>
     <Panel title="Calendar of results" subtitle="Daily combined net result for recorded appearances"><CalendarHeat stats={row}/></Panel>
