@@ -69,6 +69,12 @@ function AccountingValues({results}:{results:Record<string,number>}) {
   const a=accounting(results,club.settings.tolerance)
   return <dl className="readout"><dt>Positive results</dt><dd><Money value={a.positive}/></dd><dt>Negative results</dt><dd><Money value={a.negative}/></dd><dt>Accounting difference</dt><dd><Money value={a.net} color={!a.balanced}/></dd><dt>Financial movement <Help text="Sum of absolute player results."/></dt><dd><Money value={a.movement} signed={false} color={false}/></dd></dl>
 }
+function parseSessionResult(raw:string) {
+  const value=raw.trim().replace(/^−/,'-').replace(',','.')
+  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value)) return null
+  const amount=Number(value)
+  return Number.isFinite(amount)?amount:null
+}
 function SessionEditor({session,onClose}:{session?:Session;onClose:()=>void}) {
   const {club,busy,save}=useClub()
   const navigate=useNavigate()
@@ -79,12 +85,19 @@ function SessionEditor({session,onClose}:{session?:Session;onClose:()=>void}) {
   const [adding,setAdding]=useState(false)
   const [error,setError]=useState('')
   const [confirmed,setConfirmed]=useState(false)
-  const results=useMemo(()=>Object.fromEntries(Object.entries(values).filter(([,value])=>value.trim()&&Number.isFinite(Number(value))).map(([id,value])=>[id,Number(value)])),[values])
+  const results=useMemo(()=>Object.fromEntries(Object.entries(values).flatMap(([id,value])=>{
+    const amount=parseSessionResult(value)
+    return amount===null?[]:[[id,amount] as const]
+  })),[values])
   const status=accounting(results,club.settings.tolerance)
+  function updateResult(id:string,value:string) {
+    setValues(previous=>({...previous,[id]:value}))
+    setConfirmed(false)
+  }
   async function submit() {
     setError('')
     if(!isISO(date)) {setError('Enter a valid session date.');return}
-    if(!Object.keys(results).length || Object.values(values).some(v=>!v.trim()||!Number.isFinite(Number(v)))) {setError('Enter a numeric result for each selected participant. Use 0 for break-even.');return}
+    if(!Object.keys(results).length || Object.keys(results).length!==Object.keys(values).length) {setError('Enter a numeric result for each selected participant. Use 0 for break-even.');return}
     if(!status.balanced&&!confirmed) {setConfirmed(true);return}
     const id=session?.id??crypto.randomUUID()
     const order=session&&date===session.date?session.order:Math.max(0,...club.sessions.map(s=>s.order))+1
@@ -92,12 +105,13 @@ function SessionEditor({session,onClose}:{session?:Session;onClose:()=>void}) {
     try {await save({...club,sessions:orderSessions([...club.sessions.filter(s=>s.id!==id),entry])});onClose();navigate('/sessions/'+id)} catch(e) {setError((e as Error).message)}
   }
   return <>
-    <Modal title={session?'Edit session':'New session'} description="Select the players who took part, then enter their signed results. Use 0 for break-even." open={!adding} onOpenChange={o=>{if(!o)onClose()}}>
+    <Modal title={session?'Edit session':'New session'} description="Select the players who took part. Type a minus sign for losses and use 0 for break-even." open={!adding} onOpenChange={o=>{if(!o)onClose()}}>
       <form onSubmit={e=>{e.preventDefault();void submit()}}>
         <div className="toolbar form-top"><label>Session date<input type="date" required value={date} onChange={e=>{setDate(e.target.value);setConfirmed(false)}}/></label><Button type="button" onClick={()=>setAdding(true)}><Plus size={16}/> Add player</Button></div>
         <div className="session-editor-players">{club.players.map(p=>{
           const selected=Object.hasOwn(values,p.id)
-          return <div key={p.id} className="session-editor-row"><label className="check-label"><input type="checkbox" checked={selected} onChange={e=>{const next={...values};if(e.target.checked)next[p.id]='';else delete next[p.id];setValues(next);setConfirmed(false)}}/><Avatar player={p}/>{p.name}</label><input aria-label={p.name+' result'} inputMode="decimal" type="number" step="any" placeholder="Result" disabled={!selected} value={values[p.id]??''} onChange={e=>{setValues({...values,[p.id]:e.target.value});setConfirmed(false)}}/>
+          const value=values[p.id]??''
+          return <div key={p.id} className="session-editor-row"><label className="check-label"><input type="checkbox" checked={selected} onChange={e=>{const next={...values};if(e.target.checked)next[p.id]='';else delete next[p.id];setValues(next);setConfirmed(false)}}/><Avatar player={p}/>{p.name}</label><input aria-label={p.name+' result'} type="text" inputMode="text" autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="Result" disabled={!selected} value={value} onChange={e=>updateResult(p.id,e.target.value)}/>
           {selected&&<input aria-label={p.name+' result notes'} className="result-note-input" placeholder="Player result notes (optional)" value={resultNotes[p.id]??''} onChange={e=>setResultNotes({...resultNotes,[p.id]:e.target.value})}/>}</div>
         })}</div>
         <div className="accounting-box"><Status balanced={status.balanced}/><AccountingValues results={results}/></div>
