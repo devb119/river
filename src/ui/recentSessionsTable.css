@@ -1,0 +1,70 @@
+.recent-sessions-panel {
+  --sheet-head: color-mix(in srgb, var(--accent) 20%, var(--surface-2));
+  --sheet-even: var(--surface);
+  --sheet-odd: color-mix(in srgb, var(--accent-soft) 65%, var(--surface));
+  --sheet-grid: var(--line);
+}
+.recent-sessions-scroll {
+  max-block-size: 38rem;
+  border: 1px solid var(--sheet-grid);
+  border-radius: 10px;
+}
+.recent-sessions-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  white-space: nowrap;
+  font-size: .84rem;
+}
+.recent-sessions-table th,
+.recent-sessions-table td {
+  min-inline-size: 5.4rem;
+  padding: .4rem .65rem;
+  border-inline-end: 1px solid var(--sheet-grid);
+  border-block-end: 1px solid var(--sheet-grid);
+}
+.recent-sessions-table tr > :last-child { border-inline-end: 0; }
+.recent-sessions-table tbody tr:last-child > * { border-block-end: 0; }
+.recent-sessions-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--sheet-head);
+  color: var(--text);
+  text-align: center;
+  font-weight: 650;
+}
+.recent-sessions-table tbody tr {
+  --sheet-row: var(--sheet-even);
+  cursor: pointer;
+}
+.recent-sessions-table tbody tr:nth-child(odd) { --sheet-row: var(--sheet-odd); }
+.recent-sessions-table tbody tr:hover,
+.recent-sessions-table tbody tr:focus-within {
+  --sheet-row: color-mix(in srgb, var(--sheet-odd) 84%, var(--accent));
+}
+.recent-sessions-table tbody :is(th, td) { background: var(--sheet-row); }
+.recent-sessions-table tr > :first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  min-inline-size: 7rem;
+  text-align: start;
+  box-shadow: 3px 0 5px -4px var(--sheet-grid);
+}
+.recent-sessions-table thead tr > :first-child { z-index: 3; }
+.recent-sessions-table tbody th { color: var(--text); }
+.recent-sessions-table tbody th a { display: inline-block; }
+.recent-sessions-table tbody th a:hover { text-decoration: underline; }
+.recent-sessions-table td {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.recent-sessions-count { margin-top: .7rem; font-size: .8rem; }
+
+@media (max-width: 550px) {
+  .recent-sessions-table th,
+  .recent-sessions-table td { min-inline-size: 4.8rem; padding-inline: .48rem; }
+  .recent-sessions-table tr > :first-child { min-inline-size: 6.25rem; }
+}

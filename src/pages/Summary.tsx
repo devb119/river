@@ -11,6 +11,7 @@ import { Activity, CumulativeChart, Diverging, MonthlyHeat, Outcomes, Performanc
 import { Avatar, Button, Counter, Empty, FormDots, Help, Insights, Money, Panel, SearchBox } from '../ui/components'
 import { SessionList } from './Sessions'
 import SeatRandomizer from '../ui/SeatRandomizer'
+import RecentSessionsTable from '../ui/RecentSessionsTable'
 
 const columns = [
   {key:'total',label:'Net result',default:true},{key:'n',label:'Played',default:true},{key:'wins',label:'Wins',default:false},
@@ -103,6 +104,7 @@ export default function Summary() {
     </div>}
     {view==='Insights'&&<Panel title="From the ledger" subtitle="Statistical observations for the selected period" className="editorial"><Insights items={clubInsights(roster,sessions,club.settings.tolerance)}/></Panel>}
     {view==='Recent sessions'&&<Panel title="Recent sessions" action={<Button asChild><Link to="/sessions">Session history</Link></Button>}><SessionList sessions={[...sessions].reverse().slice(0,8)}/></Panel>}
+    <RecentSessionsTable sessions={club.sessions} players={club.players}/>
     <footer className="dashboard-footer"><span><ChartNoAxesCombined size={15}/> {totalPlay} appearances · {sessions.length?number(totalPlay/sessions.length):'—'} players per session</span><span>First {day(sessions[0]?.date)} · Latest {day(sessions.at(-1)?.date)}</span></footer>
   </>
 }
